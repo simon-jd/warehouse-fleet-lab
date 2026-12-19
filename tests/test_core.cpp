@@ -3,8 +3,10 @@
 #include <iostream>
 #include <numeric>
 #include <random>
+#include <set>
 #include <stdexcept>
 
+#include "../src/frontier.hpp"
 #include "fleet/fleet.hpp"
 
 using namespace fleet;
@@ -35,6 +37,31 @@ int main() {
     }
   };
   try {
+    test("frontier_preserves_total_order", [] {
+      std::mt19937 rng(3515);
+      for (int size : {1, 63, 64, 65, 4095, 4096, 4097, 480 * 65, 4096 * 257}) {
+        detail::Frontier open(19, size);
+        std::set<std::pair<int, int>> oracle;
+        rejects([&] { open.pop(); });
+        rejects([&] { open.push(22, 0); });
+        int f = 19;
+        for (int i = 0; i < 10000; ++i) {
+          if (oracle.empty() || rng() % 2 == 0) {
+            int next = f + rng() % 3, key = i == 0 ? size - 1 : rng() % size;
+            if (oracle.emplace(next, key).second)
+              open.push(next, key);
+          } else {
+            f = oracle.begin()->first;
+            require(open.pop() == oracle.begin()->second, "priority queue pop");
+            oracle.erase(oracle.begin());
+          }
+          require(oracle.empty() == open.empty(), "priority queue size");
+        }
+        for (const auto& item : oracle)
+          require(open.pop() == item.second, "priority queue drain");
+        require(open.empty(), "drained frontier");
+      }
+    });
     test("map_boundaries_and_routes", [] {
       Map m({"..#", "..."});
       require(m.distance(0, 5) == 3, "BFS");

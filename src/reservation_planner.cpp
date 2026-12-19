@@ -1,10 +1,9 @@
 #include <algorithm>
 #include <chrono>
-#include <queue>
 #include <stdexcept>
-#include <tuple>
 
 #include "fleet/fleet.hpp"
+#include "frontier.hpp"
 
 namespace fleet {
 Reservations::Reservations(int cells, int horizon, const std::vector<Path>& paths)
@@ -92,12 +91,12 @@ PlanResult plan(const Map& map, const Reservations& res, int robot, int start, i
   };
   if (closed_cell(start) || !res.vertex(robot, start, 0))
     return {PlanStatus::window_exhausted, {}, 0};
-  // Queue key is (f, time, cell), giving deterministic equal-cost ordering.
-  using Node = std::tuple<int, int, int>;
-  std::priority_queue<Node, std::vector<Node>, std::greater<>> open;
-  std::vector<int> parent(static_cast<std::size_t>(res.horizon() + 1) * map.size(), -1);
+  const int states = (res.horizon() + 1) * map.size();
+  const int initial = map.distance(start, goal);
+  detail::Frontier open(initial, states);
+  std::vector<int> parent(states, -1);
   parent[start] = start;
-  open.emplace(map.distance(start, goal), 0, start);
+  open.push(initial, start);
   int expanded = 0;
   while (!open.empty()) {
     if (budget.deadline_us > 0 && std::chrono::duration_cast<std::chrono::microseconds>(
@@ -106,11 +105,9 @@ PlanResult plan(const Map& map, const Reservations& res, int robot, int start, i
       return {PlanStatus::deadline, {}, expanded};
     if (expanded >= budget.max_expansions)
       return {PlanStatus::expansion_budget, {}, expanded};
-    auto [f, t, c] = open.top();
-    open.pop();
-    (void)f;
+    int key = open.pop();
+    int t = key / map.size(), c = key % map.size();
     ++expanded;
-    int key = t * map.size() + c;
     if (c == goal && res.hold(robot, c, t)) {
       Path path;
       for (int k = key;; k = parent[k]) {
@@ -128,7 +125,7 @@ PlanResult plan(const Map& map, const Reservations& res, int robot, int start, i
       if (parent[next] != -1 || closed_cell(v) || !res.step(robot, c, v, t + 1))
         continue;
       parent[next] = key;
-      open.emplace(t + 1 + map.distance(v, goal), t + 1, v);
+      open.push(t + 1 + map.distance(v, goal), next);
     }
   }
   return {PlanStatus::window_exhausted, {}, expanded};
