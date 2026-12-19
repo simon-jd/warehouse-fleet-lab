@@ -124,6 +124,49 @@ int main() {
       require(r.replace(1, {2}), "safe replacement");
       require(r.vertex(0, 1, 4), "old future reservations removed");
     });
+    test("incremental_reservations_match_pairwise_oracle", [] {
+      constexpr int cells = 64, robots = 12, horizon = 8;
+      std::vector<Path> paths;
+      for (int r = 0; r < robots; ++r)
+        paths.push_back({3 * r});
+      Reservations res(cells, horizon, paths);
+      std::mt19937 rng(911);
+      int accepted = 0;
+      for (int trial = 0; trial < 2000; ++trial) {
+        int r = rng() % robots;
+        Path next{paths[r].front()};
+        const int steps = rng() % (horizon + 1);
+        for (int i = 0; i < steps; ++i)
+          next.push_back(static_cast<int>(rng() % cells));
+        bool valid = true;
+        for (int t = 1; t <= horizon; ++t) {
+          int from = position(next, t - 1), to = position(next, t);
+          for (int other = 0; other < robots; ++other) {
+            if (r == other)
+              continue;
+            int dest = position(paths[other], t);
+            if (to == dest || (from == dest && to == position(paths[other], t - 1)))
+              valid = false;
+          }
+        }
+        require(res.replace(r, next) == valid, "pairwise swap or vertex check differs");
+        if (valid) {
+          paths[r] = next;
+          ++accepted;
+        }
+        for (int t = 0; t <= horizon; ++t) {
+          std::array<int, cells> owner;
+          owner.fill(-1);
+          for (int i = 0; i < robots; ++i)
+            owner[position(paths[i], t)] = i;
+          for (int c = 0; c < cells; ++c) {
+            require(res.vertex(-1, c, t) == (owner[c] == -1), "occupied set drift");
+            require(res.vertex(owner[c], c, t), "incorrect owner");
+          }
+        }
+      }
+      require(accepted > 100 && accepted < 1900, "mixed valid and rejected replacements");
+    });
     test("goal_service_waits_for_reserved_endpoint", [] {
       Map m({"....", "...."});
       Reservations r(m.size(), 8, {{0}, {3, 2, 1, 5, 6, 7}});

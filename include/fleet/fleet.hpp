@@ -56,7 +56,6 @@ class Reservations {
   int cells_, horizon_;
   std::vector<Path> paths_;
   std::vector<int> owner_;
-  void rebuild();
 };
 enum class PlanStatus { success, unreachable, window_exhausted, expansion_budget, deadline };
 std::string to_string(PlanStatus value);

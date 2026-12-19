@@ -10,9 +10,6 @@ Reservations::Reservations(int cells, int horizon, const std::vector<Path>& path
     : cells_(cells), horizon_(horizon), paths_(paths) {
   if (cells < 1 || horizon < 1 || horizon > 256)
     throw std::invalid_argument("invalid reservation dimensions");
-  rebuild();
-}
-void Reservations::rebuild() {
   owner_.assign(static_cast<std::size_t>(horizon_ + 1) * cells_, -1);
   for (int r = 0; r < static_cast<int>(paths_.size()); ++r)
     for (int t = 0; t <= horizon_; ++t) {
@@ -24,12 +21,11 @@ void Reservations::rebuild() {
         throw std::invalid_argument("conflicting reservation input: robot=" + std::to_string(r) +
                                     " other=" + std::to_string(slot) +
                                     " cell=" + std::to_string(c) + " time=" + std::to_string(t));
+      // Previously validated paths already own all their slots. Only
+      // the previous occupant of c could have traversed the reverse edge.
+      if (t > 0 && !step(r, position(paths_[r], t - 1), c, t))
+        throw std::invalid_argument("edge conflict in reservation input");
       slot = r;
-      if (t > 0)
-        for (int other = 0; other < r; ++other)
-          if (c == position(paths_[other], t - 1) &&
-              position(paths_[r], t - 1) == position(paths_[other], t))
-            throw std::invalid_argument("edge conflict in reservation input");
     }
 }
 bool Reservations::vertex(int r, int c, int t) const {
@@ -60,8 +56,14 @@ bool Reservations::replace(int r, const Path& path) {
     if (!step(r, position(path, t - 1), position(path, t), t))
       return false;
   // Commit only after every reservation has passed; no partial overwrite.
-  paths_[r] = path;
-  rebuild();
+  // Allocate before changing a slot. Old and new endpoints are held
+  // through the horizon, even when the replacement is shorter.
+  Path accepted(path);
+  for (int t = 1; t <= horizon_; ++t) {
+    owner_[t * cells_ + position(paths_[r], t)] = -1;
+    owner_[t * cells_ + position(accepted, t)] = r;
+  }
+  paths_[r].swap(accepted);
   return true;
 }
 std::string to_string(PlanStatus s) {
