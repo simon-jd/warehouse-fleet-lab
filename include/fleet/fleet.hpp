@@ -1,7 +1,9 @@
 #pragma once
+#include <array>
 #include <cstdint>
 #include <functional>
 #include <iosfwd>
+#include <span>
 #include <string>
 #include <vector>
 
@@ -17,10 +19,23 @@ class Map {
   const std::vector<int>& cells() const { return cells_; }
   const std::vector<std::string>& rows() const { return rows_; }
   std::vector<int> neighbors(int cell) const;
+  // Map-owned ordered neighbors plus the option to wait. Dynamic exclusions
+  // remain the responsibility of the reservation planner at each tick.
+  std::span<const int> moves(int cell) const {
+    if (cell < 0 || cell >= size())
+      return {};
+    const auto& m = moves_[cell];
+    return {m.cells.data(), m.count};
+  }
   int distance(int from, int to) const;
   std::vector<int> route(int from, int to) const;
 
  private:
+  struct Moves {
+    std::array<int, 5> cells{};
+    unsigned count = 0;
+  };
+  std::vector<Moves> moves_;
   int width_;
   std::vector<std::string> rows_;
   std::vector<int> cells_, distances_;

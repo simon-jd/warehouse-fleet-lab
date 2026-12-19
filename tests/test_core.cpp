@@ -44,6 +44,30 @@ int main() {
       require(m.route(0, 5) == Path({0, 1, 4, 5}), "deterministic route");
       rejects([] { Map x({"..", "."}); });
     });
+    test("static_moves_match_original_order", [] {
+      std::mt19937 random(41);
+      for (int w = 1; w <= 16; ++w) {
+        std::vector<std::string> rows(12, std::string(w, '.'));
+        for (auto& row : rows)
+          for (auto& cell : row)
+            if (random() % 3 == 0)
+              cell = '#';
+        rows[0][0] = '.';
+        Map m(rows);
+        for (int c = -1; c <= m.size(); ++c) {
+          Path expected;
+          if (m.free(c))
+            for (int v : {c - w, c - 1, c + 1, c + w})
+              if (m.free(v) && std::abs(c / w - v / w) + std::abs(c % w - v % w) == 1)
+                expected.push_back(v);
+          require(m.neighbors(c) == expected, "public neighbor order changed");
+          if (m.free(c))
+            expected.push_back(c);
+          const auto moves = m.moves(c);
+          require(std::ranges::equal(moves, expected), "wait must be the final move");
+        }
+      }
+    });
     test("already_at_target", [] {
       Map m({"..."});
       Reservations r(m.size(), 4, {{0}});

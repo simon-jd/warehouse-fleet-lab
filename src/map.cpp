@@ -22,6 +22,15 @@ Map::Map(std::vector<std::string> rows)
       cells_.push_back(c);
   if (cells_.empty())
     throw std::invalid_argument("empty traversable map");
+  // Preserve directional order, including ties in single-column grids.
+  moves_.resize(size());
+  for (int c : cells_) {
+    auto& m = moves_[c];
+    for (int v : {c - width_, c - 1, c + 1, c + width_})
+      if (free(v) && std::abs(c / width_ - v / width_) + std::abs(c % width_ - v % width_) == 1)
+        m.cells[m.count++] = v;
+    m.cells[m.count++] = c;
+  }
   // Bounded 64x64 input caps this dense static-distance cache at 64 MiB.
   distances_.assign(static_cast<std::size_t>(size()) * size(), unreachable);
   for (int s : cells_) {
@@ -31,7 +40,7 @@ Map::Map(std::vector<std::string> rows)
     while (!q.empty()) {
       int u = q.front();
       q.pop();
-      for (int v : neighbors(u))
+      for (int v : moves(u))
         if (distances_[s * size() + v] == unreachable) {
           distances_[s * size() + v] = distances_[s * size() + u] + 1;
           q.push(v);
@@ -54,13 +63,10 @@ Map Map::load(const std::string& path) {
 }
 bool Map::free(int c) const { return c >= 0 && c < size() && rows_[c / width_][c % width_] == '.'; }
 std::vector<int> Map::neighbors(int c) const {
-  std::vector<int> result;
-  if (!free(c))
-    return result;
-  for (int v : {c - width_, c - 1, c + 1, c + width_})
-    if (free(v) && std::abs(c / width_ - v / width_) + std::abs(c % width_ - v % width_) == 1)
-      result.push_back(v);
-  return result;
+  auto candidates = moves(c);
+  if (candidates.empty())
+    return {};
+  return {candidates.begin(), candidates.end() - 1};
 }
 int Map::distance(int a, int b) const {
   return free(a) && free(b) ? distances_[a * size() + b] : unreachable;
@@ -70,7 +76,7 @@ std::vector<int> Map::route(int a, int b) const {
     return {};
   std::vector<int> path{a};
   while (a != b) {
-    for (int v : neighbors(a))
+    for (int v : moves(a))
       if (distance(v, b) == distance(a, b) - 1) {
         a = v;
         path.push_back(a);

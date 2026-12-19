@@ -123,9 +123,7 @@ PlanResult plan(const Map& map, const Reservations& res, int robot, int start, i
     }
     if (t == res.horizon())
       continue;
-    auto neighbors = map.neighbors(c);
-    neighbors.push_back(c);
-    for (int v : neighbors) {
+    for (int v : map.moves(c)) {
       int next = (t + 1) * map.size() + v;
       if (parent[next] != -1 || closed_cell(v) || !res.step(robot, c, v, t + 1))
         continue;
