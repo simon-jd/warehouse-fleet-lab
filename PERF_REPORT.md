@@ -46,3 +46,38 @@ ctest --test-dir build-check --output-on-failure
 For the cross-platform verification, build the `61b2ce8` simulator in Release mode. From a current checkout run `python3 benchmarks/run.py --config configs/experience-bank.json --out replay --binary build/fleet --workers 1 --timeout 180`. Compare each run ID’s trace and event hashes with the digest file linked above.
 
 The early paired runs use `1ec86aa 1dff7c6` and `1ec86aa 1dff7c6 087292f` respectively. The profiler runs separately at 999 Hz with user-space cycles and self-sample reports. The matrix command also runs fault comparisons.
+
+## ROS adapter validation
+
+[GitHub Actions run 50544561579](https://github.com/simon-jd/warehouse-fleet-lab/actions/runs/50544561579) passed both C++ jobs. The ROS image build received HTTP 403 for the pinned Jazzy snapshot’s `dists/noble/InRelease` during APT update, before compiling the adapter. Rebuilding the image from that endpoint remains unverified. The repository, versions, signing key and workflow are unchanged.
+
+An offline check used a clean archive of `305a972ea1e1d1d44722ac826a0ed2dca9cee70c` with a cached local image. Before building, `dpkg-query` confirmed exact equality with all five ROS versions pinned in the Dockerfile. The [verification record](docs/evidence/planning/ros-check.json) lists the expected and installed versions, local image ID, compiler, package builds and four passing DDS tests. Both `nav2_lifecycle_manager` and `warehouse_fleet_ros` built with GCC 13.3.0 in Release mode. Service, lifecycle recovery, lifecycle baseline and readiness tests all passed.
+
+To repeat with that cached image on the recorded host, start in the repository root.
+
+```bash
+set -e
+work=$(mktemp -d)
+git archive 305a972 | tar -xC "$work"
+docker run --rm --network none --ulimit core=0 --cpuset-cpus=26 \
+  --user "$(id -u):$(id -g)" --mount "type=bind,source=$work,target=/work" \
+  -e HOME=/tmp/test-home -e CMAKE_BUILD_PARALLEL_LEVEL=1 \
+  sha256:3d4723f64874639d70bd7a4b05d6777344311c142ce3222e211a1f6292594790 bash -lc '
+    set -e
+    mkdir -p "$HOME"
+    source /opt/ros/jazzy/setup.bash
+    cd /work/ros2_ws
+    for package in $(grep -oE "ros-jazzy-[A-Za-z0-9-]+=[.a-zA-Z0-9-]+" /work/ros2/Dockerfile); do
+      actual=$(dpkg-query -W -f "\${Version}" "${package%=*}")
+      echo "${package%=*} $actual"
+      test "$actual" = "${package#*=}"
+    done
+    colcon build --executor sequential --cmake-args -DCMAKE_BUILD_TYPE=Release
+    source install/setup.bash
+    mkdir -p /work/runs
+    python3 /work/tests/sil/test_ros_service.py
+    python3 /work/tests/sil/test_lifecycle_recovery.py --out /work/runs/ci-lifecycle-tests
+    python3 /work/tests/sil/test_lifecycle_baseline.py --out /work/runs/ci-lifecycle-baseline
+    python3 /work/tests/sil/test_readiness.py --out /work/runs/ci-readiness-tests
+  '
+```
