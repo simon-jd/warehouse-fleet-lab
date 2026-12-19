@@ -1,0 +1,450 @@
+{
+  "1ec86aa69d3126f5610f85d238b1984f8c700867": {
+    "cross": {
+      "event": "# Samples: 2K of event 'cpu_atom/cycles/u'",
+      "lost": "# Total Lost Samples: 0",
+      "top": [
+        {
+          "symbol": "fleet::plan",
+          "percent": 44.77
+        },
+        {
+          "symbol": "fleet::Map::neighbors",
+          "percent": 22.92
+        },
+        {
+          "symbol": "cfree",
+          "percent": 4.93
+        },
+        {
+          "symbol": "fleet::Map::distance",
+          "percent": 4.3
+        },
+        {
+          "symbol": "fleet::Reservations::step",
+          "percent": 4.17
+        },
+        {
+          "symbol": "malloc",
+          "percent": 4.1
+        },
+        {
+          "symbol": "fleet::position",
+          "percent": 2.68
+        },
+        {
+          "symbol": "fleet::linear_assignment",
+          "percent": 2.58
+        },
+        {
+          "symbol": "operator",
+          "percent": 1.9
+        },
+        {
+          "symbol": "fleet::Reservations::rebuild",
+          "percent": 1.85
+        }
+      ]
+    },
+    "narrow": {
+      "event": "# Samples: 1K of event 'cpu_atom/cycles/u'",
+      "lost": "# Total Lost Samples: 0",
+      "top": [
+        {
+          "symbol": "fleet::plan",
+          "percent": 43.87
+        },
+        {
+          "symbol": "fleet::Map::neighbors",
+          "percent": 21.63
+        },
+        {
+          "symbol": "fleet::Map::distance",
+          "percent": 6.41
+        },
+        {
+          "symbol": "cfree",
+          "percent": 5.32
+        },
+        {
+          "symbol": "fleet::Reservations::step",
+          "percent": 4.4
+        },
+        {
+          "symbol": "malloc",
+          "percent": 4.19
+        },
+        {
+          "symbol": "fleet::position",
+          "percent": 4.06
+        },
+        {
+          "symbol": "fleet::Reservations::rebuild",
+          "percent": 3.82
+        },
+        {
+          "symbol": "operator",
+          "percent": 1.29
+        }
+      ]
+    },
+    "open": {
+      "event": "# Samples: 2K of event 'cpu_atom/cycles/u'",
+      "lost": "# Total Lost Samples: 0",
+      "top": [
+        {
+          "symbol": "fleet::plan",
+          "percent": 45.55
+        },
+        {
+          "symbol": "fleet::Map::neighbors",
+          "percent": 18.18
+        },
+        {
+          "symbol": "fleet::Map::distance",
+          "percent": 5.28
+        },
+        {
+          "symbol": "fleet::Reservations::step",
+          "percent": 5.19
+        },
+        {
+          "symbol": "fleet::position",
+          "percent": 4.83
+        },
+        {
+          "symbol": "cfree",
+          "percent": 4.72
+        },
+        {
+          "symbol": "malloc",
+          "percent": 4.69
+        },
+        {
+          "symbol": "fleet::Reservations::rebuild",
+          "percent": 4.32
+        },
+        {
+          "symbol": "operator",
+          "percent": 1.08
+        },
+        {
+          "symbol": "__memset_avx2_unaligned_erms",
+          "percent": 1.06
+        }
+      ]
+    }
+  },
+  "1dff7c65f9e0316671e1a8a4d1b8f5e2bc9411af": {
+    "cross": {
+      "event": "# Samples: 1K of event 'cpu_atom/cycles/u'",
+      "lost": "# Total Lost Samples: 0",
+      "top": [
+        {
+          "symbol": "fleet::plan",
+          "percent": 71.38
+        },
+        {
+          "symbol": "fleet::Reservations::step",
+          "percent": 7.46
+        },
+        {
+          "symbol": "fleet::Map::distance",
+          "percent": 5.93
+        },
+        {
+          "symbol": "fleet::position",
+          "percent": 4.13
+        },
+        {
+          "symbol": "fleet::linear_assignment",
+          "percent": 4.1
+        },
+        {
+          "symbol": "fleet::Reservations::rebuild",
+          "percent": 3.51
+        }
+      ]
+    },
+    "narrow": {
+      "event": "# Samples: 1K of event 'cpu_atom/cycles/u'",
+      "lost": "# Total Lost Samples: 0",
+      "top": [
+        {
+          "symbol": "fleet::plan",
+          "percent": 68.58
+        },
+        {
+          "symbol": "fleet::Reservations::step",
+          "percent": 8.01
+        },
+        {
+          "symbol": "fleet::Map::distance",
+          "percent": 7.0
+        },
+        {
+          "symbol": "fleet::position",
+          "percent": 6.01
+        },
+        {
+          "symbol": "fleet::Reservations::rebuild",
+          "percent": 5.8
+        }
+      ]
+    },
+    "open": {
+      "event": "# Samples: 1K of event 'cpu_atom/cycles/u'",
+      "lost": "# Total Lost Samples: 0",
+      "top": [
+        {
+          "symbol": "fleet::plan",
+          "percent": 65.99
+        },
+        {
+          "symbol": "fleet::Map::distance",
+          "percent": 7.47
+        },
+        {
+          "symbol": "fleet::position",
+          "percent": 7.23
+        },
+        {
+          "symbol": "fleet::Reservations::rebuild",
+          "percent": 6.89
+        },
+        {
+          "symbol": "fleet::Reservations::step",
+          "percent": 5.65
+        },
+        {
+          "symbol": "__memset_avx2_unaligned_erms",
+          "percent": 1.51
+        },
+        {
+          "symbol": "fleet::linear_assignment",
+          "percent": 1.37
+        }
+      ]
+    }
+  },
+  "087292f9600da4f2ec994099399e075984873268": {
+    "cross": {
+      "event": "# Samples: 507  of event 'cpu_atom/cycles/u'",
+      "lost": "# Total Lost Samples: 0",
+      "top": [
+        {
+          "symbol": "fleet::plan",
+          "percent": 47.75
+        },
+        {
+          "symbol": "fleet::Map::distance",
+          "percent": 11.0
+        },
+        {
+          "symbol": "fleet::linear_assignment",
+          "percent": 9.23
+        },
+        {
+          "symbol": "fleet::position",
+          "percent": 8.26
+        },
+        {
+          "symbol": "fleet::Reservations::step",
+          "percent": 6.81
+        },
+        {
+          "symbol": "fleet::Reservations::rebuild",
+          "percent": 6.67
+        },
+        {
+          "symbol": "__memset_avx2_unaligned_erms",
+          "percent": 3.38
+        },
+        {
+          "symbol": "fleet::allocate",
+          "percent": 1.61
+        }
+      ]
+    },
+    "narrow": {
+      "event": "# Samples: 549  of event 'cpu_atom/cycles/u'",
+      "lost": "# Total Lost Samples: 0",
+      "top": [
+        {
+          "symbol": "fleet::plan",
+          "percent": 53.7
+        },
+        {
+          "symbol": "fleet::Reservations::rebuild",
+          "percent": 11.71
+        },
+        {
+          "symbol": "fleet::position",
+          "percent": 9.9
+        },
+        {
+          "symbol": "fleet::Reservations::step",
+          "percent": 9.38
+        },
+        {
+          "symbol": "fleet::Map::distance",
+          "percent": 8.26
+        },
+        {
+          "symbol": "__memset_avx2_unaligned_erms",
+          "percent": 2.59
+        }
+      ]
+    },
+    "open": {
+      "event": "# Samples: 471  of event 'cpu_atom/cycles/u'",
+      "lost": "# Total Lost Samples: 0",
+      "top": [
+        {
+          "symbol": "fleet::plan",
+          "percent": 43.5
+        },
+        {
+          "symbol": "fleet::Reservations::rebuild",
+          "percent": 14.15
+        },
+        {
+          "symbol": "fleet::position",
+          "percent": 12.79
+        },
+        {
+          "symbol": "fleet::Reservations::step",
+          "percent": 9.5
+        },
+        {
+          "symbol": "fleet::Map::distance",
+          "percent": 7.56
+        },
+        {
+          "symbol": "fleet::linear_assignment",
+          "percent": 3.7
+        },
+        {
+          "symbol": "__memset_avx2_unaligned_erms",
+          "percent": 2.35
+        },
+        {
+          "symbol": "fleet::Map::route",
+          "percent": 1.28
+        },
+        {
+          "symbol": "fleet::allocate",
+          "percent": 1.07
+        }
+      ]
+    }
+  },
+  "61b2ce8898763a886ddac689b8ff51ea03216243": {
+    "cross": {
+      "event": "# Samples: 1K of event 'cpu_atom/cycles/u'",
+      "lost": "# Total Lost Samples: 0",
+      "top": [
+        {
+          "symbol": "fleet::plan",
+          "percent": 56.61
+        },
+        {
+          "symbol": "fleet::linear_assignment",
+          "percent": 11.06
+        },
+        {
+          "symbol": "fleet::Map::distance",
+          "percent": 11.05
+        },
+        {
+          "symbol": "fleet::Reservations::step",
+          "percent": 10.95
+        },
+        {
+          "symbol": "__memset_avx2_unaligned_erms",
+          "percent": 2.54
+        },
+        {
+          "symbol": "fleet::position",
+          "percent": 1.18
+        },
+        {
+          "symbol": "0000000000000000",
+          "percent": 1.05
+        }
+      ]
+    },
+    "narrow": {
+      "event": "# Samples: 457  of event 'cpu_atom/cycles/u'",
+      "lost": "# Total Lost Samples: 0",
+      "top": [
+        {
+          "symbol": "fleet::plan",
+          "percent": 67.61
+        },
+        {
+          "symbol": "fleet::Map::distance",
+          "percent": 11.75
+        },
+        {
+          "symbol": "fleet::Reservations::step",
+          "percent": 9.1
+        },
+        {
+          "symbol": "__memset_avx2_unaligned_erms",
+          "percent": 1.86
+        },
+        {
+          "symbol": "fleet::allocate",
+          "percent": 1.31
+        },
+        {
+          "symbol": "fleet::position",
+          "percent": 1.02
+        }
+      ]
+    },
+    "open": {
+      "event": "# Samples: 1K of event 'cpu_atom/cycles/u'",
+      "lost": "# Total Lost Samples: 0",
+      "top": [
+        {
+          "symbol": "fleet::plan",
+          "percent": 59.04
+        },
+        {
+          "symbol": "fleet::Reservations::step",
+          "percent": 11.8
+        },
+        {
+          "symbol": "fleet::Map::distance",
+          "percent": 11.78
+        },
+        {
+          "symbol": "fleet::linear_assignment",
+          "percent": 3.2
+        },
+        {
+          "symbol": "__memset_avx2_unaligned_erms",
+          "percent": 2.85
+        },
+        {
+          "symbol": "fleet::position",
+          "percent": 1.67
+        },
+        {
+          "symbol": "fleet::allocate",
+          "percent": 1.49
+        },
+        {
+          "symbol": "fleet::Reservations::Reservations",
+          "percent": 1.24
+        },
+        {
+          "symbol": "fleet::Map::route",
+          "percent": 1.2
+        }
+      ]
+    }
+  }
+}

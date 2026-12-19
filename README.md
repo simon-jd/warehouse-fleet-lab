@@ -1,5 +1,7 @@
 # Warehouse Fleet Autonomy Lab
 
+[Planner performance report](PERF_REPORT.md) compares the C++ search and reservation changes on identical task streams. It records simulation runtime separately from completed tasks and motion safety.
+
 ## Experience Bank results
 
 The results below are the owner-confirmed results from a separate cloud-hosted test environment, synchronized from the Experience Bank. The experiments retain the local, synthetic, simulator, CPU, Docker and single-host boundaries stated in each result; cloud hosting does not imply production deployment. This repository refresh does not represent a rerun of those measurements. Earlier dated evidence below remains tied to its own source, configuration and denominator.

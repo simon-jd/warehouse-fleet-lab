@@ -24,14 +24,25 @@ def digest(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
+def host_details(proc=Path("/proc")):
+    # Linux exposes these details via procfs. Elsewhere retain the actual
+    # architecture and leave unavailable memory metadata unspecified.
+    cpuinfo, meminfo = proc/'cpuinfo', proc/'meminfo'
+    cpu = next((x.split(':', 1)[1].strip() for x in cpuinfo.read_text().splitlines()
+                if x.startswith('model name')), 'unknown') if cpuinfo.is_file() else platform.machine()
+    memory = int(meminfo.read_text().splitlines()[0].split()[1]) if meminfo.is_file() else None
+    return cpu, memory
+
+
 def run(args):
     config = json.loads(args.config.read_text())
     out = args.out.resolve()
     out.mkdir(parents=True, exist_ok=False)
     binary = args.binary.resolve()
+    cpu, memory = host_details()
     env = {'recorded_at': datetime.now(timezone.utc).isoformat(), 'platform': platform.platform(),
-           'logical_cpus': os.cpu_count(), 'cpu_model': next((x.split(':',1)[1].strip() for x in Path('/proc/cpuinfo').read_text().splitlines() if x.startswith('model name')), 'unknown'),
-           'memory_kib': int(Path('/proc/meminfo').read_text().splitlines()[0].split()[1]),
+           'logical_cpus': os.cpu_count(), 'cpu_model': cpu,
+           'memory_kib': memory,
            'python': sys.version, 'compiler': subprocess.check_output(['c++','--version'],text=True).splitlines()[0],
            'cmake': subprocess.check_output(['cmake','--version'],text=True).splitlines()[0],
            'binary_sha256': digest(binary), 'workers': args.workers, 'execution_mode': 'local_discrete_cpu_processes',

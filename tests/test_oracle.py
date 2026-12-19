@@ -10,8 +10,17 @@ BINARY = str(Path(sys.argv.pop(1)).resolve())
 ROOT = Path(sys.argv.pop(1))
 sys.path.insert(0, str(ROOT/'benchmarks'))
 from verify import verify_run
+from run import host_details
 
 class OracleFaults(unittest.TestCase):
+    def test_metadata_without_procfs(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            proc = Path(tmp)
+            self.assertIsNone(host_details(proc)[1])
+            (proc/'cpuinfo').write_text('model name : Example CPU\n')
+            (proc/'meminfo').write_text('MemTotal: 4096 kB\n')
+            self.assertEqual(host_details(proc), ('Example CPU', 4096))
+
     def test_rejects_tampered_artifacts(self):
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp)/'run'
